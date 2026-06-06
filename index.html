@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlElement">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WildEye — AI Predator Detection | Protecting Armenian Farms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #080f0b;
+            --bg-secondary: #0d1a11;
+            --bg-card: #111c15;
+            --accent-green: #1db954;
+            --accent-glow: #0fff6e;
+            --accent-warm: #e8a83e;
+            --text-primary: #f0f4f1;
+            --text-secondary: #7a9882;
+            --text-muted: #3d5244;
+            --border: #1a2e20;
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        html { scroll-behavior: smooth; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.85;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        h1, h2, h3, h4 { color: var(--text-primary); font-family: var(--font-body); font-weight: 700; }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(48px, 7vw, 110px);
+            font-weight: 400;
+            text-transform: uppercase;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .section-label {
+            font-family: var(--font-body);
+            font-size: 12px;
+            letter-spacing: 0.15em;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Grain overlay */
+        body::before {
+            content: "";
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999; opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: fixed; top: 0; width: 100%;
+            padding: 1.5rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        nav.scrolled {
+            background: rgba(8, 15, 11, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 5%;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            color: var(--text-primary);
+            font-size: 2rem;
+            display: flex; align-items: center; gap: 0.5rem;
+            text-decoration: none;
+            letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+        .logo-dot { width: 8px; height: 8px; background-color: var(--accent-green); border-radius: 50%; }
+
+        .nav-center { display: flex; gap: 2rem; align-items: center; }
+        .nav-center a { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color 0.3s; white-space: nowrap; }
+        .nav-center a:hover { color: var(--accent-green); }
+
+        .nav-right { display: flex; align-items: center; gap: 1.5rem; flex-shrink: 0; }
+
+        .lang-switcher { display: flex; gap: 0.5rem; }
+        .lang-btn {
+            background: none; border: 1px solid var(--text-muted);
+            color: var(--text-secondary); padding: 0.35rem 0.75rem;
+            border-radius: 4px; cursor: pointer; font-size: 0.82rem;
+            font-weight: 600; transition: all 0.3s; font-family: var(--font-body);
+        }
+        .lang-btn:hover { border-color: var(--accent-green); color: var(--accent-green); }
+        .lang-btn.active { background: var(--accent-green); color: var(--bg-primary); border-color: var(--accent-green); }
+
+        .btn {
+            display: inline-block; padding: 0.8rem 1.8rem; border-radius: 50px;
+            text-decoration: none; font-family: var(--font-body); font-weight: 600;
+            transition: all 0.3s ease; cursor: pointer;
+            text-transform: uppercase; font-size: 0.88rem; letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .btn-outline { border: 1px solid var(--text-primary); color: var(--text-primary); background: transparent; }
+        .btn-outline:hover { background: rgba(240, 244, 241, 0.06); }
+        .btn-filled { background: var(--accent-green); color: var(--bg-primary); border: 1px solid var(--accent-green); position: relative; overflow: hidden; }
+        .btn-filled:hover { box-shadow: 0 0 22px rgba(15, 255, 110, 0.45); background: var(--accent-glow); }
+        .btn-filled::before { content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: rgba(255,255,255,0.12); transition: left 0.35s ease; }
+        .btn-filled:hover::before { left: 100%; }
+
+        .menu-toggle { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+        .menu-toggle span { width: 24px; height: 2px; background-color: var(--text-primary); display: block; transition: 0.3s; border-radius: 2px; }
+
+        /* Mobile nav */
+        @media (max-width: 900px) {
+            .nav-center {
+                position: absolute; top: 100%; left: 0; width: 100%;
+                background: var(--bg-card); flex-direction: column;
+                padding: 1.5rem 0; gap: 0;
+                transform: translateY(-110%); opacity: 0;
+                pointer-events: none; transition: 0.3s ease;
+                border-bottom: 1px solid var(--border);
+            }
+            .nav-center.active { transform: translateY(0); opacity: 1; pointer-events: all; }
+            .nav-center a { padding: 0.75rem 5%; display: block; width: 100%; border-bottom: 1px solid var(--border); }
+            .nav-center a:last-child { border-bottom: none; }
+            .menu-toggle { display: flex; }
+            nav { padding: 1rem 4%; }
+            .nav-right .nav-cta { display: none; }
+        }
+
+        /* ===== LANGUAGE TOGGLE ===== */
+        [data-lang="hy"] { display: none; }
+        html.lang-hy [data-lang="en"] { display: none; }
+        html.lang-hy [data-lang="hy"] { display: revert; }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-in { opacity: 0; animation: fadeIn 700ms ease-out forwards; }
+        .fade-in:nth-child(2) { animation-delay: 120ms; }
+        .fade-in:nth-child(3) { animation-delay: 240ms; }
+        .fade-in:nth-child(4) { animation-delay: 360ms; }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .reveal { opacity: 0; transform: translateY(28px); transition: opacity 600ms ease-out, transform 600ms ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            display: flex; align-items: center;
+            padding: 9rem 10% 6rem;
+            background: radial-gradient(ellipse at 30% 50%, #0d2918 0%, #080f0b 65%);
+            overflow: hidden;
+        }
+
+        /* Parallax bg elements */
+        .hero-bg-orb {
+            position: absolute; border-radius: 50%;
+            pointer-events: none; will-change: transform;
+        }
+        .hero-bg-orb-1 {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(29,185,84,0.08) 0%, transparent 70%);
+            top: -100px; right: -100px;
+        }
+        .hero-bg-orb-2 {
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(29,185,84,0.05) 0%, transparent 70%);
+            bottom: 50px; left: 5%;
+        }
+
+        .hero-grid-line {
+            position: absolute; pointer-events: none; opacity: 0.04;
+        }
+        .hero-grid-line-h { width: 100%; height: 1px; background: var(--accent-green); top: 50%; }
+        .hero-grid-line-v { height: 100%; width: 1px; background: var(--accent-green); left: 50%; top: 0; }
+
+        .hero-content { position: relative; z-index: 10; max-width: 680px; }
+        .hero p { max-width: 540px; margin-bottom: 2.5rem; font-size: 1.05rem; }
+        .hero-ctas { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+
+        /* Clip path on the hero bottom */
+        .hero-clip {
+            position: absolute; bottom: -1px; left: 0; width: 100%;
+            overflow: hidden; line-height: 0; z-index: 5;
+        }
+        .hero-clip svg { display: block; width: 100%; }
+
+        /* Detection card */
+        .hero-card-container {
+            position: absolute; right: 6%; top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            will-change: transform;
+        }
+
+        @media (max-width: 1100px) { .hero-card-container { display: none; } }
+
+        .live-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(29, 185, 84, 0.35);
+            border-radius: 12px; padding: 1.5rem; width: 330px;
+            box-shadow: 0 0 40px rgba(29,185,84,0.08);
+        }
+        .live-card-head {
+            color: var(--accent-green); font-size: 0.88rem;
+            margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+            font-family: var(--font-mono); font-weight: 700;
+        }
+        .pulse-dot {
+            width: 8px; height: 8px; background: var(--accent-green);
+            border-radius: 50%; flex-shrink: 0;
+            animation: pulse 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+        }
+        .card-hr { border: 0; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+        .live-card-body { color: var(--text-primary); font-size: 0.88rem; line-height: 2; font-family: var(--font-mono); }
+        .live-card-body .lbl { color: var(--text-secondary); display: inline-block; width: 110px; }
+        .conf-score { color: var(--accent-glow); font-weight: bold; }
+        .live-card-link a { color: var(--text-primary); text-decoration: underline; font-size: 0.82rem; font-family: var(--font-mono); }
+        .live-card-foot { margin-top: 0.75rem; font-size: 0.72rem; color: var(--text-muted); font-family: var(--font-mono); }
+
+        /* ===== SECTIONS ===== */
+        .section { padding: 100px 10%; position: relative; scroll-margin-top: 80px; }
+        .sec-bg-sec { background-color: var(--bg-secondary); }
+
+        /* ===== PROBLEM ===== */
+        .problem-container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+        .stats-col { display: flex; flex-direction: column; gap: 2.5rem; position: relative; }
+        .stats-col::before {
+            content: "40%"; position: absolute; top: -60px; right: -60px;
+            font-family: var(--font-display); font-size: 220px;
+            color: rgba(232,168,62,0.04); line-height: 1; z-index: 0; pointer-events: none;
+        }
+        .stat-block { position: relative; z-index: 1; }
+        .stat-block .number {
+            font-family: var(--font-body); font-weight: 700;
+            font-size: clamp(48px, 5vw, 64px);
+            color: var(--accent-warm); line-height: 1;
+            display: flex; align-items: baseline; gap: 0;
+        }
+        .stat-num-animated { display: inline-block; }
+        .stat-block .label { font-size: 16px; margin-top: 0.4rem; }
+        .text-col h2 { font-size: clamp(28px, 3vw, 40px); margin-bottom: 1.5rem; line-height: 1.25; }
+        .text-col p { margin-bottom: 1.25rem; }
+
+        @media (max-width: 860px) {
+            .problem-container { grid-template-columns: 1fr; gap: 3rem; }
+            .stats-col::before { display: none; }
+        }
+
+        /* ===== HOW IT WORKS ===== */
+        .hiw-label-giant {
+            font-family: var(--font-display);
+            font-size: clamp(60px, 10vw, 150px);
+            color: var(--text-muted); opacity: 0.18; line-height: 1;
+            margin-bottom: 0; transform: translateX(-2vw);
+            white-space: nowrap; overflow: hidden;
+            pointer-events: none;
+        }
+        .steps-list { display: flex; flex-direction: column; gap: 56px; max-width: 780px; margin: 3rem auto 0; }
+        .step-item { display: flex; gap: 2rem; align-items: flex-start; }
+        .step-num { font-family: var(--font-display); font-size: 64px; color: var(--text-muted); line-height: 0.85; opacity: 0.45; flex-shrink: 0; }
+        .step-content h3 { font-size: 22px; margin-bottom: 0.4rem; }
+
+        @media (max-width: 600px) { .step-item { flex-direction: column; gap: 0.75rem; } .step-num { font-size: 48px; } }
+
+        /* ===== SHOWCASE ===== */
+        .showcase-header { margin-bottom: 2.5rem; }
+        .showcase-header h2 { font-size: clamp(28px, 3vw, 40px); }
+        .showcase-panel { display: flex; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 4rem; }
+        @media (max-width: 768px) { .showcase-panel { flex-direction: column; } }
+
+        .camera-feed {
+            width: 60%; background: #050a07;
+            position: relative; min-height: 420px;
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem;
+        }
+        @media (max-width: 768px) { .camera-feed { width: 100%; min-height: 280px; } }
+
+        .feed-overlay {
+            position: absolute; top: 1.5rem; left: 1.5rem; right: 1.5rem;
+            display: flex; justify-content: space-between; z-index: 12;
+            font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-primary);
+        }
+        .rec-dot { display: inline-block; width: 8px; height: 8px; background: #e84040; border-radius: 50%; margin-right: 5px; animation: recBlink 1.2s ease-in-out infinite; vertical-align: middle; }
+        @keyframes recBlink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+        .feed-bottom { z-index: 12; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); }
+
+        .wolf-scene { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); width: 70%; height: 55%; z-index: 5; display: flex; align-items: flex-end; justify-content: center; }
+        .bounding-box { position: absolute; bottom: 8px; width: 170px; height: 180px; border: 1.5px solid var(--accent-green); z-index: 6; display: flex; justify-content: center; align-items: center; }
+        .bounding-label { position: absolute; top: -24px; left: -1px; background: var(--accent-green); color: var(--bg-primary); font-family: var(--font-mono); font-size: 0.72rem; padding: 2px 7px; font-weight: 700; letter-spacing: 0.5px; }
+        .wolf-svg { width: 140px; opacity: 0.85; position: relative; }
+
+        .terminal-log {
+            width: 40%; background: #020403; padding: 1.75rem;
+            font-family: var(--font-mono); font-size: 0.82rem;
+            color: var(--text-secondary); border-left: 1px solid var(--border);
+            overflow-y: auto; height: 420px; line-height: 1.7;
+        }
+        @media (max-width: 768px) { .terminal-log { width: 100%; border-left: none; border-top: 1px solid var(--border); height: auto; min-height: 220px; } }
+        .log-line { margin-bottom: 0.4rem; opacity: 0; transition: opacity 0.15s; }
+        .log-line.visible { opacity: 1; }
+        .log-line .highlight { color: var(--text-primary); }
+
+        .quote-block { text-align: center; max-width: 780px; margin: 0 auto; }
+        .quote-text { font-size: 21px; font-style: italic; color: var(--text-primary); margin-bottom: 0.75rem; line-height: 1.6; }
+        .quote-author { font-size: 14px; }
+
+        /* ===== TECHNOLOGY ===== */
+        .tech-container { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+        @media (max-width: 900px) { .tech-container { grid-template-columns: 1fr; } }
+
+        .tech-cards { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 2rem; }
+        .t-card {
+            background: var(--bg-card); padding: 1.25rem 1.5rem;
+            border-radius: 8px; border: 1px solid var(--border);
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .t-card:hover { border-color: rgba(29,185,84,0.5); background: rgba(29,185,84,0.04); }
+        .t-card-title { font-size: 18px; color: var(--text-primary); margin-bottom: 0.3rem; font-weight: 700; }
+
+        .arch-diagram { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+        .arch-node {
+            border: 1px solid var(--border); padding: 0.85rem 2rem;
+            border-radius: 6px; text-align: center; min-width: 240px;
+            font-size: 15px; color: var(--text-primary); transition: border-color 0.3s;
+        }
+        .arch-node:hover { border-color: rgba(29,185,84,0.4); }
+        .arch-node small { display: block; font-size: 12px; margin-top: 3px; color: var(--text-secondary); }
+        .arch-node.highlight { border-color: var(--text-primary); }
+        .arch-arrow { width: 1px; height: 26px; background: var(--border); }
+        .arch-split { display: flex; gap: 0.75rem; justify-content: center; width: 100%; }
+        .arch-node-sm { min-width: auto; padding: 0.65rem 1rem; font-size: 14px; }
+
+        /* ===== MAP SECTION ===== */
+        .map-section { padding: 80px 10%; background: var(--bg-secondary); }
+        .map-header { margin-bottom: 2rem; }
+        .map-header h2 { font-size: clamp(28px, 3vw, 38px); }
+        #armenia-map { width: 100%; height: 380px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); position: relative; background: #0a1a0d; }
+        .map-legend { display: flex; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .map-legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 13px; color: var(--text-secondary); }
+        .map-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+        /* ===== IMPACT ===== */
+        .impact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 5rem; }
+        @media (max-width: 860px) { .impact-grid { grid-template-columns: 1fr; } }
+
+        .impact-col {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 2rem;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .impact-col:hover { border-color: rgba(29,185,84,0.4); background: rgba(29,185,84,0.03); }
+        .impact-icon { margin-bottom: 1.25rem; }
+        .impact-icon svg { width: 22px; height: 22px; fill: var(--text-primary); }
+        .impact-col h3 { font-size: 22px; margin-bottom: 0.75rem; }
+
+        .impact-stat-band {
+            border-top: 1px solid var(--border); padding: 4rem 0;
+            display: flex; align-items: center; gap: 2.5rem; flex-wrap: wrap;
+        }
+        .impact-stat-huge { font-family: var(--font-display); font-size: clamp(72px, 10vw, 140px); color: var(--text-primary); line-height: 0.85; }
+        .impact-stat-label { font-size: 16px; max-width: 280px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; line-height: 1.5; }
+
+        /* ===== TEAM ===== */
+        .team-grid { display: flex; flex-direction: column; }
+        .team-card { padding: 1.75rem 0; border-bottom: 1px solid var(--border); display: flex; gap: 2rem; align-items: flex-start; }
+        .team-card:first-child { border-top: 1px solid var(--border); margin-top: 2rem; }
+        @media (max-width: 600px) { .team-card { flex-direction: column; gap: 0.5rem; } }
+        .t-num { font-weight: 700; font-size: 15px; color: var(--text-muted); width: 36px; flex-shrink: 0; padding-top: 2px; }
+        .t-role { font-weight: 700; font-size: 16px; color: var(--text-primary); width: 240px; flex-shrink: 0; }
+
+        /* ===== FOOTER ===== */
+        .footer { padding: 120px 10% 60px; background: var(--bg-primary); }
+        .footer-cta { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 120px; flex-wrap: wrap; }
+        .footer h2 { font-size: clamp(32px, 4.5vw, 58px); max-width: 580px; line-height: 1.15; }
+        .footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 13px; flex-wrap: wrap; gap: 1rem; }
+        .footer-logo { font-family: var(--font-display); color: var(--text-primary); font-size: 1.4rem; }
+        .footer-copy { margin-left: 0.75rem; color: var(--text-muted); }
+        .footer-tagline { font-style: italic; color: var(--text-muted); }
+        .footer-socials { display: flex; gap: 1rem; }
+        .footer-socials a { color: var(--text-secondary); transition: color 0.3s; }
+        .footer-socials a:hover { color: var(--text-primary); }
+        .footer-socials svg { width: 20px; height: 20px; fill: currentColor; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .section { padding: 70px 5%; }
+            .hero { padding: 8rem 5% 5rem; }
+            .footer { padding: 80px 5% 50px; }
+            .map-section { padding: 60px 5%; }
+        }
+        @media (max-width: 480px) {
+            .section { padding: 56px 4%; }
+            .hero { padding: 7rem 4% 4rem; }
+            .footer { padding: 60px 4% 40px; }
+            .map-section { padding: 50px 4%; }
+            .btn { padding: 0.7rem 1.4rem; font-size: 0.82rem; }
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+            z-index: 10; opacity: 0.5;
+            animation: scrollBob 2s ease-in-out infinite;
+        }
+        .scroll-indicator span { font-size: 11px; letter-spacing: 0.1em; color: var(--text-secondary); text-transform: uppercase; }
+        .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--accent-green), transparent); }
+        @keyframes scrollBob { 0%,100%{transform: translateX(-50%) translateY(0)} 50%{transform: translateX(-50%) translateY(6px)} }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAV ===== -->
+    <nav id="navbar">
+        <a href="#" class="logo">
+            <div class="logo-dot"></div>
+            WILDEYE
+        </a>
+
+        <div class="nav-center" id="navLinks">
+            <a href="#mission" data-lang="en">Mission</a>
+            <a href="#mission" data-lang="hy">Առաքելություն</a>
+            <a href="#how-it-works" data-lang="en">How It Works</a>
+            <a href="#how-it-works" data-lang="hy">Ինչպես է Աշխատում</a>
+            <a href="#technology" data-lang="en">The System</a>
+            <a href="#technology" data-lang="hy">Համակարգ</a>
+            <a href="#impact" data-lang="en">Impact</a>
+            <a href="#impact" data-lang="hy">Ազդեցություն</a>
+            <a href="#team" data-lang="en">Team</a>
+            <a href="#team" data-lang="hy">Թիմ</a>
+        </div>
+
+        <div class="nav-right">
+            <div class="lang-switcher">
+                <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+                <button class="lang-btn" onclick="setLanguage('hy')">ՀԱՅ</button>
+            </div>
+            <a href="#contact" class="btn btn-filled nav-cta" style="padding: 0.55rem 1.3rem; font-size: 12px;" data-lang="en">Get In Touch</a>
+            <a href="#contact" class="btn btn-filled nav-cta" style="padding: 0.55rem 1.3rem; font-size: 12px;" data-lang="hy">Կապ</a>
+            <button class="menu-toggle" id="mobileMenu" onclick="toggleMenu()" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="hero">
+        <div class="hero-bg-orb hero-bg-orb-1" id="parallaxOrb1"></div>
+        <div class="hero-bg-orb hero-bg-orb-2" id="parallaxOrb2"></div>
+        <div class="hero-grid-line hero-grid-line-h"></div>
+        <div class="hero-grid-line hero-grid-line-v"></div>
+
+        <div class="hero-content">
+            <div class="section-label fade-in" data-lang="en">AI Predator Detection</div>
+            <div class="section-label fade-in" data-lang="hy">Կենդանիների AI Հայտնաբերում</div>
+
+            <h1 class="hero-title fade-in" data-lang="en">PROTECT<br>YOUR HERD.<br>PRESERVE<br>THE WILD.</h1>
+            <h1 class="hero-title fade-in" data-lang="hy">ՊԱՇՏՊԱՆԵ՛Ք<br>ՀՈՏԸ.<br>ՊԱՇՏՊԱՆԵ՛Ք<br>ԲՆՈՒԹՅՈՒՆԸ.</h1>
+
+            <p class="fade-in" data-lang="en">An AI-powered predator detection system that alerts Armenian farmers the moment a wolf, fox, or jackal approaches — in real time, without harming a single animal.</p>
+            <p class="fade-in" data-lang="hy">Արհեստական բանականությամբ աշխատող գիշատիչ կենդանիների հայտնաբերման համակարգ, որն անմիջապես ծանուցում է ֆերմերներին՝ գայլերի, աղվեսների կամ շնագայլերու մոտենալու դեպքում՝ իրական ժամանակում, պաշտպանելով ֆերմերներին և կենդանիներին։</p>
+
+            <div class="hero-ctas fade-in">
+                <a href="#how-it-works" class="btn btn-filled" data-lang="en">See How It Works</a>
+                <a href="#how-it-works" class="btn btn-filled" data-lang="hy">Տեսնել Ինչպես Է Աշխատում</a>
+                <a href="#mission" class="btn btn-outline" data-lang="en">Our Mission</a>
+                <a href="#mission" class="btn btn-outline" data-lang="hy">Մեր Առաքելությունը</a>
+            </div>
+        </div>
+
+        <!-- Detection alert card -->
+        <div class="hero-card-container" id="heroCard">
+            <div class="live-card">
+                <div class="live-card-head" data-lang="en">
+                    <div class="pulse-dot"></div> DETECTION ALERT
+                </div>
+                <div class="live-card-head" data-lang="hy">
+                    <div class="pulse-dot"></div> ՀԱՅՏՆԱԲԵՐՄԱՆ ԾԱՆՈՒՑՈՒՄ
+                </div>
+                <hr class="card-hr">
+                <div class="live-card-body">
+                    <div data-lang="en"><span class="lbl">Animal</span>: WOLF</div>
+                    <div data-lang="hy"><span class="lbl">Կենդանի</span>: ԳԱՅԼ</div>
+                    <div data-lang="en"><span class="lbl">Confidence</span>: <span id="hero-conf" class="conf-score">0.0</span>%</div>
+                    <div data-lang="hy"><span class="lbl">Հավաստիություն</span>: <span class="conf-score">93.0</span>%</div>
+                    <div data-lang="en"><span class="lbl">Time</span>: 14:05:45</div>
+                    <div data-lang="hy"><span class="lbl">Ժամ</span>: 14:05:45</div>
+                    <div data-lang="en"><span class="lbl">Location</span>: 40.1894° N</div>
+                    <div data-lang="hy"><span class="lbl">Վայր</span>: 40.1894° N</div>
+                </div>
+                <hr class="card-hr">
+                <div class="live-card-link">
+                    <a href="#" data-lang="en">📍 Open in Google Maps</a>
+                    <a href="#" data-lang="hy">📍 Բացել Google Maps-ում</a>
+                </div>
+                <div class="live-card-foot" data-lang="en">Sent via: Telegram · WhatsApp · SMS</div>
+                <div class="live-card-foot" data-lang="hy">Ուղարկված է: Telegram · WhatsApp · SMS</div>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span data-lang="en">Scroll</span>
+            <span data-lang="hy">Ոլորել</span>
+            <div class="scroll-line"></div>
+        </div>
+
+        <div class="hero-clip">
+            <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,60 L0,0 Q720,60 1440,0 L1440,60 Z" fill="#080f0b"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- ===== MISSION / PROBLEM ===== -->
+    <section class="section sec-bg-sec reveal" id="mission" style="padding-top: 110px;">
+        <div class="problem-container">
+            <div class="stats-col">
+                <div class="stat-block">
+                    <div class="number">
+                        <span class="stat-num-animated" data-target="40" data-suffix="%">0%</span>
+                    </div>
+                    <div class="label" data-lang="en">of Armenian farmers face a predator attack within 5 years</div>
+                    <div class="label" data-lang="hy">հայ ֆերմերներ 5 տարվա ընթացքում ենթարկվում են գիշատիչ կենդանիների հարձակմանը</div>
+                </div>
+                <div class="stat-block">
+                    <div class="number">
+                        <span class="stat-num-animated" data-target="10" data-suffix="–15%">0%</span>
+                    </div>
+                    <div class="label" data-lang="en">annual attack rate on livestock in rural regions</div>
+                    <div class="label" data-lang="hy">տարեկան հարձակման մակարդակ անասնապահության վրա գյուղական շրջաններում</div>
+                </div>
+                <div class="stat-block">
+                    <div class="number">
+                        <span class="stat-num-animated" data-target="50" data-suffix="%+">0%</span>
+                    </div>
+                    <div class="label" data-lang="en">of farmers suffer chronic stress — even without direct losses</div>
+                    <div class="label" data-lang="hy">ֆերմերներ տառապում են քրոնիկ սթրեսից՝ նույնիսկ ուղղակի կորուստների բացակայության դեպքում</div>
+                </div>
+            </div>
+            <div class="text-col">
+                <div class="section-label" data-lang="en">The Problem</div>
+                <div class="section-label" data-lang="hy">Խնդիրը</div>
+                <h2 data-lang="en">The cost of coexistence</h2>
+                <h2 data-lang="hy">Համատեղ գոյության գինը</h2>
+                <p data-lang="en">In rural Armenia, livestock is not just income — it is survival. Wolves, foxes, and jackals regularly target flocks, leaving families facing financial ruin and lasting psychological damage.</p>
+                <p data-lang="hy">Հայաստանի գյուղական բնակավայրերում անասնապահությունն ոչ միայն եկամտի աղբյուր է, այն ապրուստի միջոց է։ Գայլերը, աղվեսները և շնագայլերը պարբերաբար հարձակվում են հոտերի վրա, ընտանիքներին թողնելով ֆինանսական փլուզման եզրին և պատճառելով երկարաժամկետ հոգեբանական վնաս։</p>
+                <p data-lang="en">The government's response? Paying bounties to kill predators. Effective for neither farmers nor the ecosystem.</p>
+                <p data-lang="hy">Կառավարության արձագանքը. վճարել պարգևներ գիշատիչ կենդանիներ սպանելու համար։ Ո՛չ ֆերմերների, ո՛չ էկոհամակարգի համար արդյունավետ լուծում չէ։</p>
+                <p data-lang="en">WildEye was built because this problem deserves a better answer.</p>
+                <p data-lang="hy">WildEye-ը ստեղծվել է, որովհետև այս խնդիրն ավելի լավ լուծում է արժանի։</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section class="section" style="padding-top: 110px; padding-bottom: 110px;" id="how-it-works">
+        <div class="hiw-label-giant reveal" data-lang="en">HOW IT WORKS</div>
+        <div class="hiw-label-giant reveal" data-lang="hy">ԻՆՉՊԵՍ Է ԱՇԽԱՏՈՒՄ</div>
+        <div class="steps-list reveal">
+            <div class="step-item">
+                <div class="step-num">01</div>
+                <div class="step-content">
+                    <h3 data-lang="en">Capture</h3>
+                    <h3 data-lang="hy">Ձայնագրություն</h3>
+                    <p data-lang="en">Cameras positioned around the farm perimeter capture continuous footage — day and night, all year.</p>
+                    <p data-lang="hy">Ֆերմայի պարագծի շուրջ տեղադրված տեսախցիկները շարունակ տեսագրում են՝ 24 ժամ, ամբողջ տարի։</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">02</div>
+                <div class="step-content">
+                    <h3 data-lang="en">Detect</h3>
+                    <h3 data-lang="hy">Հայտնաբերում</h3>
+                    <p data-lang="en">An on-device AI model identifies wolves, foxes, and jackals in real time using a multi-season trained vision model.</p>
+                    <p data-lang="hy">Սարքի վրա տեղադրված AI մոդելն իրական ժամանակում հայտնաբերում է գայլերին, աղվեսներին և շնագայլերին՝ օգտագործելով բազմեղանակային տեսողական ճանաչման մոդել։</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">03</div>
+                <div class="step-content">
+                    <h3 data-lang="en">Process</h3>
+                    <h3 data-lang="hy">Մշակում</h3>
+                    <p data-lang="en">All inference runs locally on a Raspberry Pi 5 — no cloud dependency, no delay, works in low-connectivity areas.</p>
+                    <p data-lang="hy">Բոլոր հաշվարկները կատարվում են տեղայնորեն՝ Raspberry Pi 5-ի վրա. ոչ ամպային կախվածություն, ոչ ուշացում, գործում է ցածր կապի որակ ունեցող տարածաշրջաններում։</p>
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">04</div>
+                <div class="step-content">
+                    <h3 data-lang="en">Alert</h3>
+                    <h3 data-lang="hy">Ծանուցում</h3>
+                    <p data-lang="en">Instant notifications via Telegram, WhatsApp, and SMS — with species, confidence score, timestamp, and GPS coordinates.</p>
+                    <p data-lang="hy">Ակնթարթային ծանուցումներ Telegram-ի, WhatsApp-ի և SMS-ի միջոցով՝ կենդանու տեսակ, հայտնաբերման հավաստիություն, ժամ և GPS կոորդինատներ ներառելով։</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SHOWCASE ===== -->
+    <section class="section sec-bg-sec reveal">
+        <div class="showcase-header">
+            <div class="section-label" data-lang="en">Showcase</div>
+            <div class="section-label" data-lang="hy">Ցուցադրություն</div>
+            <h2 data-lang="en">See it in action</h2>
+            <h2 data-lang="hy">Դիտեք այն գործողության մեջ</h2>
+        </div>
+
+        <div class="showcase-panel">
+            <div class="camera-feed">
+                <div class="feed-overlay">
+                    <div><span class="rec-dot"></span>REC</div>
+                    <div>2025-11-08 &nbsp; 14:05:45</div>
+                </div>
+                <div class="wolf-scene">
+                    <div class="bounding-box">
+                        <div class="bounding-label">WOLF 0.93</div>
+                    </div>
+                    <svg class="wolf-svg" viewBox="0 0 100 100" aria-hidden="true">
+                        <path d="M90 60 Q80 50 70 55 Q50 40 30 50 Q20 45 10 50 L10 70 L30 65 L40 80 L60 75 L70 90 L85 80 Z" fill="#1a2e20"/>
+                        <path d="M85 55 L95 40 L80 48 Z" fill="#1a2e20"/>
+                        <path d="M90 60 Q80 50 70 55 Q50 40 30 50 Q20 45 10 50 L10 70 L30 65 L40 80 L60 75 L70 90 L85 80 Z" fill="#2a4a32" opacity="0.6"/>
+                    </svg>
+                </div>
+                <div class="feed-bottom">CAM_01 · FARM_PERIMETER_NORTH · WILDEYE v1.0</div>
+            </div>
+            <div class="terminal-log" id="terminalLog">
+                <!-- JS fills this -->
+            </div>
+        </div>
+
+        <div class="quote-block">
+            <p class="quote-text" data-lang="en">"The most important thing for us was getting notified instantly. Every second matters when a predator is close."</p>
+            <p class="quote-text" data-lang="hy">«Մեզ համար ամենակարևորն ակնթարթային ծանուցում ստանալն էր։ Ամեն վայրկյան կարևոր է, երբ գիշատիչ կենդանին մոտ է։»</p>
+            <p class="quote-author" data-lang="en">— Rural farmer, Kotayk region, Armenia</p>
+            <p class="quote-author" data-lang="hy">— Գյուղական ֆերմեր, Կոտայքի մարզ, Հայաստան</p>
+        </div>
+    </section>
+
+    <!-- ===== TECHNOLOGY ===== -->
+    <section class="section reveal" id="technology" style="padding-top: 110px;">
+        <div class="tech-container">
+            <div class="text-col">
+                <div class="section-label" data-lang="en">The Technology</div>
+                <div class="section-label" data-lang="hy">Տեխնոլոգիա</div>
+                <h2 data-lang="en">The intelligence inside</h2>
+                <h2 data-lang="hy">Ներկառուցված բանականությունը</h2>
+                <p data-lang="en">WildEye's detection model was trained on a curated dataset spanning all four seasons, day and night footage, and multiple terrain types — ensuring robust performance across the conditions Armenian farms actually face.</p>
+                <p data-lang="hy">WildEye-ի հայտնաբերման մոդելն ուսուցվել է ճշտված տվյալների բազայի վրա, որն ընդգրկում է բոլոր չորս եղանակները, ցերեկային ու գիշերային տեսագրություններ և տարբեր ռելիեֆի տեսակներ՝ ապահովելով կայուն կատարողականություն հայ ֆերմերների կողմից իրականում բախված բոլոր պայմաններում։</p>
+                <div class="tech-cards">
+                    <div class="t-card">
+                        <div class="t-card-title" data-lang="en">Multi-season</div>
+                        <div class="t-card-title" data-lang="hy">Բազմեղանակ</div>
+                        <p data-lang="en">Training data covers spring, summer, autumn, winter</p>
+                        <p data-lang="hy">Ուսուցման տվյալները ծածկում են գարուն, ամառ, աշուն, ձմեռ</p>
+                    </div>
+                    <div class="t-card">
+                        <div class="t-card-title" data-lang="en">Day + Night</div>
+                        <div class="t-card-title" data-lang="hy">Ցերեկ + Գիշեր</div>
+                        <p data-lang="en">Trained on both daylight and infrared footage</p>
+                        <p data-lang="hy">Ուսուցվել է ինչպես ցերեկային, այնպես էլ ինֆրակարմիր տեսագրությունների վրա</p>
+                    </div>
+                    <div class="t-card">
+                        <div class="t-card-title" data-lang="en">3 Species</div>
+                        <div class="t-card-title" data-lang="hy">3 Տեսակ</div>
+                        <p data-lang="en">Wolves, foxes and jackals all detected and classified</p>
+                        <p data-lang="hy">Գայլեր, աղվեսներ և շնագայլեր — բոլորը հայտնաբերվում ու դասակարգվում են</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="arch-diagram">
+                <div class="arch-node">
+                    <span data-lang="en">Camera Module</span>
+                    <span data-lang="hy">Տեսախցիկ</span>
+                </div>
+                <div class="arch-arrow"></div>
+                <div class="arch-node">
+                    <span data-lang="en">Frame Capture</span>
+                    <span data-lang="hy">Կադրի Ձայնագրում</span>
+                </div>
+                <div class="arch-arrow"></div>
+                <div class="arch-node highlight">
+                    YOLO Object Detector
+                    <small data-lang="en">On-device · Raspberry Pi 5</small>
+                    <small data-lang="hy">Սարքի վրա · Raspberry Pi 5</small>
+                </div>
+                <div class="arch-arrow"></div>
+                <div class="arch-node">
+                    <span data-lang="en">Species Classifier</span>
+                    <span data-lang="hy">Տեսակի Դասակարգիչ</span>
+                </div>
+                <div class="arch-arrow"></div>
+                <div class="arch-node">
+                    <span data-lang="en">Alert Dispatcher</span>
+                    <span data-lang="hy">Ծանուցման Ուղարկիչ</span>
+                </div>
+                <div class="arch-arrow"></div>
+                <div class="arch-split">
+                    <div class="arch-node arch-node-sm">TG</div>
+                    <div class="arch-node arch-node-sm">WA</div>
+                    <div class="arch-node arch-node-sm">SMS</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== ARMENIA MAP ===== -->
+    <section class="map-section reveal" id="map">
+        <div class="map-header">
+            <div class="section-label" data-lang="en">Pilot Zones</div>
+            <div class="section-label" data-lang="hy">Փորձնական Գոտիներ</div>
+            <h2 data-lang="en">Where WildEye will deploy first</h2>
+            <h2 data-lang="hy">Որտեղ WildEye-ը կտեղակայվի առաջինը</h2>
+        </div>
+        <div id="armenia-map"></div>
+        <div class="map-legend">
+            <div class="map-legend-item">
+                <div class="map-dot" style="background: var(--accent-green);"></div>
+                <span data-lang="en">Pilot farm location</span>
+                <span data-lang="hy">Փորձնական ֆերմա</span>
+            </div>
+            <div class="map-legend-item">
+                <div class="map-dot" style="background: var(--accent-warm);"></div>
+                <span data-lang="en">High-risk predator zone</span>
+                <span data-lang="hy">Բարձր-ռիսկ գոտի</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== IMPACT ===== -->
+    <section class="section reveal" id="impact" style="padding-top: 110px;">
+        <div class="section-label" data-lang="en">Impact</div>
+        <div class="section-label" data-lang="hy">Ազդեցություն</div>
+
+        <div class="impact-grid" style="margin-top: 2rem;">
+            <div class="impact-col">
+                <div class="impact-icon">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </div>
+                <h3 data-lang="en">Zero harm intervention</h3>
+                <h3 data-lang="hy">Զրոյական վնաս պատճառող միջամտություն</h3>
+                <p data-lang="en">Farmers can act immediately when alerted — scaring predators away before any livestock is harmed. No poison. No traps. No bounties.</p>
+                <p data-lang="hy">Ֆերմերները կարող են ակնթարթորեն գործել ծանուցումից հետո՝ վախեցնելով գիշատիչ կենդանուն, նախքան որևէ անասուն վնաս կկրի։ Ոչ թույն, ոչ թակարդ, ոչ պարգևներ։</p>
+            </div>
+            <div class="impact-col">
+                <div class="impact-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2c-3.31 0-6 2.69-6 6 0 1.93.9 3.65 2.3 4.79.46.38.7.97.58 1.55l-1.6 7.57C7.15 22.5 7.74 23 8.35 23h7.3c.61 0 1.2-.5 1.07-1.09l-1.6-7.57c-.12-.58.12-1.17.58-1.55C17.1 11.65 18 9.93 18 8c0-3.31-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+                </div>
+                <h3 data-lang="en">Predators stay alive</h3>
+                <h3 data-lang="hy">Գիշատիչ կենդանիները մնում են ողջ</h3>
+                <p data-lang="en">By removing the financial incentive to kill, WildEye helps protect Armenia's wolf and fox populations as part of a functioning ecosystem.</p>
+                <p data-lang="hy">Վերացնելով սպանության ֆինանսական շահախնդրությունը՝ WildEye-ն նպաստում է Հայաստանի գայլերի և աղվեսների պոպուլյացիաների պաշտպանությանը՝ որպես կենսունակ էկոհամակարգի մաս։</p>
+            </div>
+            <div class="impact-col">
+                <div class="impact-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                </div>
+                <h3 data-lang="en">A global blueprint</h3>
+                <h3 data-lang="hy">Համաշխարհային նախագիծ</h3>
+                <p data-lang="en">The same architecture can be retrained for any species, anywhere. One pilot in Armenia can become a global model.</p>
+                <p data-lang="hy">Նույն ճարտարապետությունը կարող է վերաուսուցվել ցանկացած տեսակի, ցանկացած վայրի համար։ Հայաստանում մի փորձնական նախագիծ կարող է համաշխարհային մոդել դառնալ։</p>
+            </div>
+        </div>
+
+        <div class="impact-stat-band">
+            <div class="impact-stat-huge">3–5</div>
+            <div class="impact-stat-label" data-lang="en">farms in Armenia will receive<br>WildEye's first pilot deployment</div>
+            <div class="impact-stat-label" data-lang="hy">ֆերմ Հայաստանում կստանա<br>WildEye-ի առաջին փորձնական տեղակայումը</div>
+        </div>
+    </section>
+
+    <!-- ===== TEAM ===== -->
+    <div style="height: 80px;"></div>
+    <section class="section reveal" id="team">
+        <div class="problem-container" style="align-items: start;">
+            <div class="text-col">
+                <div class="section-label" data-lang="en">Team</div>
+                <div class="section-label" data-lang="hy">Թիմ</div>
+                <h2 data-lang="en">A team that lives this problem</h2>
+                <h2 data-lang="hy">Թիմ, որն ապրում է այս խնդրով</h2>
+                <p data-lang="en">WildEye isn't a school project. It's a mission built by a four-person team from Armenia — people who grew up in farming communities, who've seen the damage predator attacks cause, and who decided to build the solution themselves.</p>
+                <p data-lang="hy">WildEye-ը դպրոցական նախագիծ չէ։ Դա Հայաստանի չորս անդամից բաղկացած թիմի կողմից կերտված առաքելություն է — մարդիկ, ովքեր մեծացել են գյուղատնտեսական համայնքներում, ովքեր տեսել են գիշատիչ կենդանիների հարձակման պատճառած վնասը և ովքեր ինքնուրույն որոշել են լուծում ստեղծել։</p>
+            </div>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="t-num">01</div>
+                    <div class="t-role" data-lang="en">Founder & Technical Lead</div>
+                    <div class="t-role" data-lang="hy">Հիմնադիր և Տեխնիկական Ղեկավար</div>
+                    <div>
+                        <span data-lang="en">AI model, training pipeline, system integration</span>
+                        <span data-lang="hy">AI մոդել, ուսուցման խողովակ, համակարգի ինտեգրում</span>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="t-num">02</div>
+                    <div class="t-role" data-lang="en">Research Lead</div>
+                    <div class="t-role" data-lang="hy">Հետազոտության Ղեկավար</div>
+                    <div>
+                        <span data-lang="en">Impact research, predator behaviour, documentation</span>
+                        <span data-lang="hy">Ազդեցության հետազոտություն, գիշատիչ կենդանիների վարք, փաստաթղթավորում</span>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="t-num">03</div>
+                    <div class="t-role" data-lang="en">Data & Training</div>
+                    <div class="t-role" data-lang="hy">Տվյալներ ու Ուսուցում</div>
+                    <div>
+                        <span data-lang="en">Dataset acquisition, labelling, augmentation</span>
+                        <span data-lang="hy">Տվյալների հավաքածուի ձեռքբերում, պիտակավորում, ընդլայնում</span>
+                    </div>
+                </div>
+                <div class="team-card">
+                    <div class="t-num">04</div>
+                    <div class="t-role" data-lang="en">Field & Operations</div>
+                    <div class="t-role" data-lang="hy">Դաշտային Գործողություններ</div>
+                    <div>
+                        <span data-lang="en">Pilot planning, community liaison, farm testing</span>
+                        <span data-lang="hy">Փորձնական ծրագրի պլանավորում, համայնքային կապ, ֆերմայական փորձարկում</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer" id="contact">
+        <div class="footer-cta reveal">
+            <div>
+                <div class="section-label" data-lang="en">Join the Mission</div>
+                <div class="section-label" data-lang="hy">Միացե՛ք Առաքելությանը</div>
+                <h2 data-lang="en">Want to support WildEye?</h2>
+                <h2 data-lang="hy">Ուզու՞մ եք աջակցել WildEye-ին։</h2>
+                <p style="max-width: 480px; margin-top: 1rem;" data-lang="en">Whether you're a farmer, researcher, investor, or simply believe in protecting both people and wildlife — we want to hear from you.</p>
+                <p style="max-width: 480px; margin-top: 1rem;" data-lang="hy">Լինե՛ք ֆերմեր, հետազոտող, ներդրողի կամ պարզապես հավատա՛ք մարդկանց ու բնության պաշտպանությանը — մենք ցանկանում ենք լսել ձեզ։</p>
+            </div>
+            <a href="mailto:hello@wildeye.am" class="btn btn-filled" style="padding: 1.1rem 2.8rem;" data-lang="en">Get In Touch</a>
+            <a href="mailto:hello@wildeye.am" class="btn btn-filled" style="padding: 1.1rem 2.8rem;" data-lang="hy">Կապ Հաստատել</a>
+        </div>
+
+        <div class="footer-bottom">
+            <div style="display:flex; align-items:center; flex-wrap: wrap; gap: 0.5rem;">
+                <span class="footer-logo">WILDEYE</span>
+                <span class="footer-copy" data-lang="en">© 2025 WildEye. Armenia.</span>
+                <span class="footer-copy" data-lang="hy">© 2025 WildEye. Հայաստան.</span>
+            </div>
+            <div class="footer-tagline" data-lang="en">Protecting livestock. Preserving wildlife.</div>
+            <div class="footer-tagline" data-lang="hy">Պաշտպանում ենք անասնապահությունը։ Պահպանում ենք վայրի բնությունը։</div>
+            <div class="footer-socials">
+                <a href="#" aria-label="GitHub">
+                    <svg viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                </a>
+                <a href="mailto:hello@wildeye.am" aria-label="Email">
+                    <svg viewBox="0 0 24 24"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== SCRIPTS ===== -->
+    <script>
+    // ── Language ──────────────────────────────────────────────
+    function setLanguage(lang) {
+        const html = document.getElementById('htmlElement');
+        if (lang === 'hy') html.classList.add('lang-hy');
+        else html.classList.remove('lang-hy');
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent === (lang === 'en' ? 'EN' : 'ՀԱՅ'));
+        });
+        localStorage.setItem('selectedLanguage', lang);
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+        setLanguage(localStorage.getItem('selectedLanguage') || 'en');
+    });
+
+    // ── Navbar ────────────────────────────────────────────────
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+
+    function toggleMenu() {
+        document.getElementById('navLinks').classList.toggle('active');
+    }
+    document.querySelectorAll('.nav-center a').forEach(a => {
+        a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('active'));
+    });
+
+    // ── Parallax ──────────────────────────────────────────────
+    const orb1 = document.getElementById('parallaxOrb1');
+    const orb2 = document.getElementById('parallaxOrb2');
+    const heroCard = document.getElementById('heroCard');
+
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            requestAnimationFrame(() => {
+                const y = window.scrollY;
+                if (orb1) orb1.style.transform = `translateY(${y * 0.2}px)`;
+                if (orb2) orb2.style.transform = `translateY(${y * 0.12}px)`;
+                if (heroCard) heroCard.style.transform = `translateY(calc(-50% + ${y * 0.1}px))`;
+                ticking = false;
+            });
+            ticking = true;
+        }
+    }, { passive: true });
+
+    // ── Reveal on scroll ─────────────────────────────────────
+    const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.classList.add('active');
+                obs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(r => observer.observe(r));
+
+    // ── Animated stat counters ───────────────────────────────
+    function animateCounter(el) {
+        const target = parseFloat(el.dataset.target);
+        const suffix = el.dataset.suffix || '%';
+        const duration = 1400;
+        let start = null;
+        function step(ts) {
+            if (!start) start = ts;
+            const p = Math.min((ts - start) / duration, 1);
+            const ease = 1 - Math.pow(1 - p, 3);
+            const val = Math.round(ease * target);
+            el.textContent = val + suffix;
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = target + suffix;
+        }
+        requestAnimationFrame(step);
+    }
+
+    const statObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.querySelectorAll('.stat-num-animated').forEach(animateCounter);
+                obs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.stats-col').forEach(s => statObserver.observe(s));
+
+    // ── Hero confidence counter ──────────────────────────────
+    setTimeout(() => {
+        const el = document.getElementById('hero-conf');
+        if (!el) return;
+        const dur = 1400;
+        let start = null;
+        function step(ts) {
+            if (!start) start = ts;
+            const p = Math.min((ts - start) / dur, 1);
+            const ease = 1 - Math.pow(1 - p, 4);
+            el.textContent = (ease * 93).toFixed(1);
+            if (p < 1) requestAnimationFrame(step);
+            else el.textContent = '93.0';
+        }
+        requestAnimationFrame(step);
+    }, 900);
+
+    // ── Terminal log typewriter ──────────────────────────────
+    const logs = [
+        { text: '[14:05:44] Frame captured — processing...', hy: '[14:05:44] Կադրն ստացվել է — մշակվում է...' },
+        { text: '[14:05:45] WOLF detected — conf. <span class="highlight">93.0%</span>', hy: '[14:05:45] ԳԱՅЛ հայտնաբերվել է — հավ. <span class="highlight">93.0%</span>' },
+        { text: '[14:05:45] Bounding box: [x:412 y:88 w:170 h:180]', hy: '[14:05:45] Sահմ. շրջանակ: [x:412 y:88 w:170 h:180]' },
+        { text: '[14:05:45] Alert dispatched → <span class="highlight">Telegram ✓</span>', hy: '[14:05:45] Ծան. ուղ. → <span class="highlight">Telegram ✓</span>' },
+        { text: '[14:05:45] Alert dispatched → <span class="highlight">WhatsApp ✓</span>', hy: '[14:05:45] Ծան. ուղ. → <span class="highlight">WhatsApp ✓</span>' },
+        { text: '[14:05:45] Alert dispatched → <span class="highlight">SMS ✓</span>', hy: '[14:05:45] Ծան. ուղ. → <span class="highlight">SMS ✓</span>' },
+        { text: '[14:05:46] GPS link: 40.1894° N, 44.5139° E', hy: '[14:05:46] GPS: 40.1894° N, 44.5139° E' },
+        { text: '[14:05:46] Maps link generated ✓', hy: '[14:05:46] Քարտեզ ձևավ. ✓' },
+        { text: '<span class="highlight">[SYSTEM] Monitoring resumed.</span>', hy: '<span class="highlight">[SYSTEM] Դիտ. վերսկսված է։</span>' },
+    ];
+    const terminal = document.getElementById('terminalLog');
+    let termStarted = false;
+    const termObs = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting && !termStarted) {
+            termStarted = true;
+            const isHy = document.getElementById('htmlElement').classList.contains('lang-hy');
+            let i = 0;
+            function next() {
+                if (i >= logs.length) return;
+                const div = document.createElement('div');
+                div.className = 'log-line';
+                div.innerHTML = isHy ? logs[i].hy : logs[i].text;
+                terminal.appendChild(div);
+                setTimeout(() => div.classList.add('visible'), 10);
+                terminal.scrollTop = terminal.scrollHeight;
+                i++;
+                setTimeout(next, 320);
+            }
+            setTimeout(next, 400);
+        }
+    }, { threshold: 0.3 });
+    const sp = document.querySelector('.showcase-panel');
+    if (sp) termObs.observe(sp);
+
+    // ── Armenia SVG Map ──────────────────────────────────────
+    (function buildMap() {
+        const container = document.getElementById('armenia-map');
+        if (!container) return;
+
+        // Pilot farms [lat, lng, name_en, name_hy]
+        const farms = [
+            [40.1894, 44.5139, 'Kotayk Farm 1', 'Կոտայք, Ֆ-1'],
+            [40.4100, 44.7500, 'Gegharkunik Farm', 'Գեղարքունիք'],
+            [39.8300, 44.6500, 'Ararat Valley Farm', 'Արարատ, Ֆ-1'],
+            [40.6500, 43.8500, 'Shirak Farm', 'Շիրակ, Ֆ-1'],
+        ];
+        const riskZones = [
+            [40.3, 45.1],
+            [40.8, 44.2],
+            [39.7, 45.4],
+        ];
+
+        // Armenia approximate bounding box
+        const minLat=38.84, maxLat=41.3, minLng=43.45, maxLng=46.63;
+        const W = container.offsetWidth || 800, H = container.offsetHeight || 380;
+
+        function proj(lat, lng) {
+            const x = (lng - minLng) / (maxLng - minLng) * W;
+            const y = (1 - (lat - minLat) / (maxLat - minLat)) * H;
+            return [x, y];
+        }
+
+        // Armenia outline (simplified polygon, ~30 points)
+        const outline = [
+            [41.25,44.47],[41.14,44.97],[41.06,45.27],[40.96,45.56],
+            [40.73,45.60],[40.64,45.96],[40.44,46.18],[40.38,46.57],
+            [40.01,46.57],[39.87,46.32],[39.55,46.56],[39.27,46.49],
+            [38.96,45.78],[38.84,45.54],[38.88,45.00],[39.08,44.75],
+            [39.42,44.35],[39.54,44.00],[39.62,43.65],[39.93,43.45],
+            [40.21,43.57],[40.48,43.57],[40.60,43.72],[40.76,43.65],
+            [40.92,43.66],[41.09,44.00],[41.25,44.47]
+        ];
+
+        const pts = outline.map(([lat,lng]) => proj(lat,lng).join(',')).join(' ');
+
+        // Legend labels
+        const fLabel = document.documentElement.classList.contains('lang-hy') ? 'Փ/Ֆ' : 'Farm';
+        const rLabel = document.documentElement.classList.contains('lang-hy') ? 'Ռ.Գ.' : 'Risk';
+
+        let farmDots = farms.map(([lat, lng, en]) => {
+            const [x, y] = proj(lat, lng);
+            return `<g class="map-pin" transform="translate(${x},${y})">
+                <circle r="10" fill="rgba(29,185,84,0.2)" stroke="none">
+                    <animate attributeName="r" values="8;16;8" dur="2.5s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="0.6;0;0.6" dur="2.5s" repeatCount="indefinite"/>
+                </circle>
+                <circle r="6" fill="#1db954" stroke="#080f0b" stroke-width="1.5"/>
+                <title>${en}</title>
+            </g>`;
+        }).join('');
+
+        let riskDots = riskZones.map(([lat, lng]) => {
+            const [x, y] = proj(lat, lng);
+            return `<circle cx="${x}" cy="${y}" r="20" fill="rgba(232,168,62,0.08)" stroke="rgba(232,168,62,0.3)" stroke-width="1" stroke-dasharray="4,3"/>`;
+        }).join('');
+
+        const gridLines = [];
+        for (let lat = 39; lat <= 41; lat += 0.5) {
+            const [x1, y1] = proj(lat, minLng);
+            const [x2, y2] = proj(lat, maxLng);
+            gridLines.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(29,185,84,0.06)" stroke-width="1"/>`);
+        }
+        for (let lng = 44; lng <= 46.5; lng += 0.5) {
+            const [x1, y1] = proj(minLat, lng);
+            const [x2, y2] = proj(maxLat, lng);
+            gridLines.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(29,185,84,0.06)" stroke-width="1"/>`);
+        }
+
+        // Capital Yerevan
+        const [yX, yY] = proj(40.1872, 44.5152);
+
+        container.innerHTML = `
+        <svg width="100%" height="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+            <rect width="${W}" height="${H}" fill="#0a1a0d"/>
+            ${gridLines.join('')}
+            ${riskDots}
+            <polygon points="${pts}" fill="rgba(29,185,84,0.07)" stroke="rgba(29,185,84,0.35)" stroke-width="1.5" stroke-linejoin="round"/>
+            <text x="${yX - 4}" y="${yY - 10}" fill="#7a9882" font-family="JetBrains Mono, monospace" font-size="10">YEREVAN</text>
+            <circle cx="${yX}" cy="${yY}" r="3" fill="#7a9882"/>
+            ${farmDots}
+            <text x="12" y="${H - 12}" fill="rgba(122,152,130,0.4)" font-family="JetBrains Mono, monospace" font-size="10">WILDEYE · ARMENIA PILOT MAP</text>
+        </svg>`;
+    })();
+    </script>
+</body>
+</html>
